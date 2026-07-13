@@ -1,0 +1,372 @@
+{
+  "name": "AI Lead Qualification System",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "AI Lead Qualification System",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -832,
+        -48
+      ],
+      "id": "c327241f-71dc-4378-866f-27a171b1d4cf",
+      "name": "Webhook",
+      "webhookId": "142b3564-26c6-4d17-a2a9-3166094f57fc"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3dd291ed-7e83-4dc7-9989-1866c09d5e78",
+              "name": "name",
+              "value": "={{$json.body.name}}",
+              "type": "string"
+            },
+            {
+              "id": "807b7153-b14a-47e1-ab49-43b5fe7e951b",
+              "name": "email",
+              "value": "={{$json.body.email}}",
+              "type": "string"
+            },
+            {
+              "id": "49e1c455-aed0-4036-8c34-099607bba82c",
+              "name": "=company",
+              "value": "={{$json.body.company}}",
+              "type": "string"
+            },
+            {
+              "id": "e512ec9a-0a40-46ad-8aa4-fcfa32091cf3",
+              "name": "industry",
+              "value": "={{$json.body.industry}}",
+              "type": "string"
+            },
+            {
+              "id": "80e2fa2d-e654-4674-8f65-72827e04a60b",
+              "name": "budget",
+              "value": "={{$json.body.budget}}",
+              "type": "string"
+            },
+            {
+              "id": "52fc6fd5-6089-4bcf-a3cd-0174700cf3e6",
+              "name": "timeline",
+              "value": "={{$json.body.timeline}}",
+              "type": "string"
+            },
+            {
+              "id": "976aa26a-542a-40fe-ae3b-a1676dfa07c8",
+              "name": "description",
+              "value": "={{$json.body.description}}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -592,
+        -48
+      ],
+      "id": "e391ea64-31c8-4a58-9e2e-78e5a2a7611d",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "models/gemini-3-flash-preview"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=You are an expert AI Sales Consultant and Lead Qualification Specialist.\n\nAnalyze the lead information below and determine how valuable this lead is for a business.\n\nLead Information\n\nName:\n{{$json.name}}\n\nEmail:\n{{$json.email}}\n\nCompany:\n{{$json.company}}\n\nIndustry:\n{{$json.industry}}\n\nBudget:\n{{$json.budget}}\n\nTimeline:\n{{$json.timeline}}\n\nProject Description:\n{{$json.description}}\n\nInstructions:\n\n1. Assign a Lead Score between 0 and 100.\n\n2. Determine Lead Quality:\n- Hot\n- Warm\n- Cold\n\n3. Determine Priority:\n- High\n- Medium\n- Low\n\n4. Estimate the potential deal size.\n\n5. Explain briefly why this lead received this score.\n\n6. Recommend the best next sales action.\n\n7. Generate a professional email subject.\n\n8. Generate a personalized professional email body.\nDo NOT include the subject inside the email body.\n\nReturn ONLY valid JSON.\n\n{\n  \"lead_score\": 0,\n  \"lead_quality\": \"\",\n  \"priority\": \"\",\n  \"estimated_deal_size\": \"\",\n  \"recommended_action\": \"\",\n  \"reason\": \"\",\n  \"email_subject\": \"\",\n  \"email_body\": \"\"\n}"
+            }
+          ]
+        },
+        "jsonOutput": true,
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        -368,
+        -48
+      ],
+      "id": "9f501381-85ff-4e90-a003-849cade42bf2",
+      "name": "Message a model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "nRFLjlQf2PzFzFDh",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const response = JSON.parse($json.content.parts[0].text);\n\nreturn {\n  json: response\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -48,
+        -48
+      ],
+      "id": "1cbf3d9f-4ab0-4d77-989c-77c65b444380",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.lead_quality }}",
+                    "rightValue": "Hot",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "cca66d93-fca7-4b29-bb5d-b6fb16e20da1"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Hot"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "0856b383-1e10-4406-851d-4941dd8f3225",
+                    "leftValue": "={{ $json.lead_quality }}",
+                    "rightValue": "Warm",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Warm"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "c775175e-0138-45a0-ae8a-6ea3e1102c72",
+                    "leftValue": "={{ $json.lead_quality }}",
+                    "rightValue": "Cold",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Cold"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        160,
+        -48
+      ],
+      "id": "21e09227-f013-41a9-810a-5928d284bee6",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Edit Fields').item.json.email }}",
+        "subject": "={{ $json.email_subject }}",
+        "message": "={{ $json.email_body }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        400,
+        -32
+      ],
+      "id": "dcc488e8-ad4e-4ff0-9170-ffcd59509aab",
+      "name": "Send a message",
+      "webhookId": "2af22de4-5d12-4e6b-b436-8270efd0bce5",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "9uhrwXnVkBNhyH0V",
+          "name": "Gmail OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Edit Fields').item.json.email }}",
+        "subject": "={{ $json.email_subject }}",
+        "message": "={{ $json.email_body }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        400,
+        -224
+      ],
+      "id": "04d56a9f-c1b8-416c-9170-ebef1e814e2f",
+      "name": "Send a message1",
+      "webhookId": "2af22de4-5d12-4e6b-b436-8270efd0bce5",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "9uhrwXnVkBNhyH0V",
+          "name": "Gmail OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Edit Fields').item.json.email }}",
+        "subject": "={{ $json.email_subject }}",
+        "message": "={{ $json.email_body }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        400,
+        160
+      ],
+      "id": "33763f71-df20-4b1e-8f43-bcc26bb46cf0",
+      "name": "Send a message2",
+      "webhookId": "2af22de4-5d12-4e6b-b436-8270efd0bce5",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "9uhrwXnVkBNhyH0V",
+          "name": "Gmail OAuth2 API"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a message2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "5ca3275a-6e3a-4be1-82b8-98061f254ce5",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8ff4635bbb46073c9a57b1ce3c5c896c722667a7041b109d3aa1c65ac9c50a10"
+  },
+  "nodeGroups": [],
+  "id": "wVvdLXFNIxBLGlfS",
+  "tags": []
+}

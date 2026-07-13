@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>AI Lead Qualification</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Poppins',sans-serif;
+}
+
+body{
+
+background:linear-gradient(135deg,#0f172a,#1e3a8a);
+min-height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+padding:40px;
+
+}
+
+.container{
+
+width:100%;
+max-width:1100px;
+background:white;
+border-radius:25px;
+display:grid;
+grid-template-columns:1fr 1fr;
+overflow:hidden;
+box-shadow:0 30px 60px rgba(0,0,0,.25);
+
+}
+
+.left{
+
+background:linear-gradient(135deg,#2563eb,#1e40af);
+color:white;
+padding:60px;
+display:flex;
+flex-direction:column;
+justify-content:center;
+
+}
+
+.left h1{
+
+font-size:42px;
+margin-bottom:20px;
+line-height:1.2;
+
+}
+
+.left p{
+
+font-size:17px;
+opacity:.9;
+margin-bottom:40px;
+
+}
+
+.features{
+
+display:flex;
+flex-direction:column;
+gap:18px;
+
+}
+
+.feature{
+
+display:flex;
+align-items:center;
+gap:12px;
+font-size:16px;
+
+}
+
+.feature span{
+
+font-size:24px;
+
+}
+
+.right{
+
+padding:55px;
+
+}
+
+.right h2{
+
+margin-bottom:25px;
+font-size:30px;
+color:#111827;
+
+}
+
+form{
+
+display:flex;
+flex-direction:column;
+gap:18px;
+
+}
+
+input,
+select,
+textarea{
+
+padding:15px;
+border:1px solid #d1d5db;
+border-radius:12px;
+font-size:15px;
+outline:none;
+transition:.3s;
+
+}
+
+input:focus,
+select:focus,
+textarea:focus{
+
+border-color:#2563eb;
+box-shadow:0 0 0 3px rgba(37,99,235,.15);
+
+}
+
+textarea{
+
+resize:vertical;
+min-height:120px;
+
+}
+
+button{
+
+padding:16px;
+border:none;
+background:#2563eb;
+color:white;
+font-size:17px;
+border-radius:12px;
+cursor:pointer;
+transition:.3s;
+
+}
+
+button:hover{
+
+background:#1d4ed8;
+transform:translateY(-2px);
+
+}
+
+button:disabled{
+
+opacity:.6;
+cursor:not-allowed;
+
+}
+
+.success{
+
+margin-top:20px;
+padding:15px;
+border-radius:10px;
+background:#dcfce7;
+color:#166534;
+display:none;
+
+}
+
+@media(max-width:900px){
+
+.container{
+
+grid-template-columns:1fr;
+
+}
+
+.left{
+
+display:none;
+
+}
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="left">
+
+<h1>AI Lead Qualification</h1>
+
+<p>
+Instantly identify whether your prospect is
+Hot, Warm or Cold using Artificial Intelligence.
+</p>
+
+<div class="features">
+
+<div class="feature">
+<span>🔥</span>
+High Quality Lead Scoring
+</div>
+
+<div class="feature">
+<span>⚡</span>
+Instant AI Analysis
+</div>
+
+<div class="feature">
+<span>📈</span>
+Business Ready Automation
+</div>
+
+<div class="feature">
+<span>🤖</span>
+Powered by Gemini AI
+</div>
+
+</div>
+
+</div>
+
+<div class="right">
+
+<h2>Analyze Your Lead</h2>
+
+<form id="leadForm">
+
+<input
+type="text"
+name="name"
+placeholder="Full Name"
+required>
+
+<input
+type="email"
+name="email"
+placeholder="Business Email"
+required>
+
+<input
+type="text"
+name="company"
+placeholder="Company Name"
+required>
+
+<select name="industry" required>
+
+<option value="">Industry</option>
+
+<option>Technology</option>
+
+<option>Healthcare</option>
+
+<option>E-commerce</option>
+
+<option>Finance</option>
+
+<option>Education</option>
+
+<option>Real Estate</option>
+
+<option>Marketing</option>
+
+<option>Other</option>
+
+</select>
+
+<select name="budget" required>
+
+<option value="">Estimated Budget</option>
+
+<option>Under $500</option>
+
+<option>$500 - $2,000</option>
+
+<option>$2,000 - $5,000</option>
+
+<option>$5,000 - $10,000</option>
+
+<option>$10,000+</option>
+
+</select>
+
+<select name="timeline" required>
+
+<option value="">Timeline</option>
+
+<option>ASAP</option>
+
+<option>Within 1 Month</option>
+
+<option>1-3 Months</option>
+
+<option>Flexible</option>
+
+</select>
+
+<textarea
+name="description"
+placeholder="Tell us about your project..."
+required></textarea>
+
+<button id="submitBtn">
+
+Analyze My Lead
+
+</button>
+
+<div class="success" id="success">
+
+✅ Your request has been submitted successfully.
+
+</div>
+
+</form>
+
+</div>
+
+</div>
+
+<script>
+
+const WEBHOOK_URL="https://freelanceworkspace.app.n8n.cloud/webhook-test/AI Lead Qualification System";
+
+const form=document.getElementById("leadForm");
+
+const btn=document.getElementById("submitBtn");
+
+const success=document.getElementById("success");
+
+form.addEventListener("submit",async(e)=>{
+
+e.preventDefault();
+
+btn.disabled=true;
+
+btn.innerText="Analyzing...";
+
+const data={
+
+name:form.name.value,
+email:form.email.value,
+company:form.company.value,
+industry:form.industry.value,
+budget:form.budget.value,
+timeline:form.timeline.value,
+description:form.description.value
+
+};
+
+try{
+
+await fetch(WEBHOOK_URL,{
+
+method:"POST",
+
+headers:{
+
+"Content-Type":"application/json"
+
+},
+
+body:JSON.stringify(data)
+
+});
+
+success.style.display="block";
+
+form.reset();
+
+}
+catch{
+
+alert("Something went wrong.");
+
+}
+
+btn.disabled=false;
+
+btn.innerText="Analyze My Lead";
+
+});
+
+</script>
+
+</body>
+</html>
